@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Authorization", "Authorization\Authorization.csproj", "{AD8ECE93-AF02-4BA0-8D2D-DB5CEA1D8151}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicketDetailsExtractor", "TicketDetailsExtractor\TicketDetailsExtractor.csproj", "{9CA0AC99-C112-47DC-933F-DDB7AE7FB13F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalendarEventCreator.Client", "CalendarEventCreator.Client\CalendarEventCreator.Client.csproj", "{5283EAD4-9922-4F96-BF31-DF83ED492E4A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared", "Shared\Shared.csproj", "{F909A1E0-39AE-4984-ABC0-9E1DF732614F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "resources", "resources", "{F8006E36-5880-45C7-A6B1-471977235044}"
+	ProjectSection(SolutionItems) = preProject
+		.gitattributes = .gitattributes
+		.gitignore = .gitignore
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AD8ECE93-AF02-4BA0-8D2D-DB5CEA1D8151}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AD8ECE93-AF02-4BA0-8D2D-DB5CEA1D8151}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AD8ECE93-AF02-4BA0-8D2D-DB5CEA1D8151}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AD8ECE93-AF02-4BA0-8D2D-DB5CEA1D8151}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9CA0AC99-C112-47DC-933F-DDB7AE7FB13F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9CA0AC99-C112-47DC-933F-DDB7AE7FB13F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9CA0AC99-C112-47DC-933F-DDB7AE7FB13F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9CA0AC99-C112-47DC-933F-DDB7AE7FB13F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5283EAD4-9922-4F96-BF31-DF83ED492E4A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5283EAD4-9922-4F96-BF31-DF83ED492E4A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5283EAD4-9922-4F96-BF31-DF83ED492E4A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5283EAD4-9922-4F96-BF31-DF83ED492E4A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F909A1E0-39AE-4984-ABC0-9E1DF732614F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F909A1E0-39AE-4984-ABC0-9E1DF732614F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F909A1E0-39AE-4984-ABC0-9E1DF732614F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F909A1E0-39AE-4984-ABC0-9E1DF732614F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

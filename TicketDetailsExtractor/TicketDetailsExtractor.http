@@ -1,0 +1,6 @@
+@TicketDetailsExtractor_HostAddress = http://localhost:5103
+
+GET {{TicketDetailsExtractor_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
