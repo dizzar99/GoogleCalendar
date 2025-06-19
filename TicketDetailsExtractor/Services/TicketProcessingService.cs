@@ -27,7 +27,7 @@ namespace TicketDetailsExtractor.Services
 		private async Task<string> GenerateAiResponse(string prompt)
 		{
 			var result = await _textGenerationService.ExtractDetailsFromPromptAsync(prompt);
-			return result.ToString();
+			return result;
 		}
 
 		private TicketDetailsDto ParseResponse(string response)

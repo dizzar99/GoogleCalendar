@@ -16,9 +16,9 @@ namespace TicketDetailsExtractor.AiService
 				new ChatMessage(ChatRole.User, prompt)
 			};
 
-			var responce = await _client.GetResponseAsync(messages);
+			var response = await _client.GetResponseAsync(messages);
 
-			return responce.Text;
+			return response.Text;
 
 		}
 

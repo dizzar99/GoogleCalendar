@@ -50,9 +50,9 @@ namespace TicketDetailsExtractor
 		{
 			if (builder.Environment.IsDevelopment())
 			{
-				builder.Services.Configure<OllamaConfig>(builder.Configuration.GetRequiredSection("OllamaConfig"));
+				services.Configure<OllamaConfig>(builder.Configuration.GetRequiredSection("OllamaConfig"));
 
-				builder.Services.AddSingleton(sp =>
+				services.AddSingleton(sp =>
 				{
 					var ollamaConfig = sp.GetRequiredService<IOptions<OllamaConfig>>();
 					var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
@@ -67,9 +67,9 @@ namespace TicketDetailsExtractor
 			}
 			else
 			{
-				builder.Services.Configure<GithubModelsConfig>(builder.Configuration.GetRequiredSection("GithubModelsConfig"));
+				services.Configure<GithubModelsConfig>(builder.Configuration.GetRequiredSection("GithubModelsConfig"));
 
-				builder.Services.AddSingleton(sp =>
+				services.AddSingleton(sp =>
 				{
 					var config = sp.GetRequiredService<IOptions<GithubModelsConfig>>();
 					var endpoint = new Uri(config.Value.Url);
