@@ -2,7 +2,7 @@
 {
 	public class OllamaConfig
 	{
-		public string Url { get; set; }
-		public string Model { get; set; }
+		public required string Url { get; set; }
+		public required string Model { get; set; }
 	}
 }
