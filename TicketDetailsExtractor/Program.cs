@@ -1,4 +1,3 @@
-
 using Azure;
 using Azure.AI.Inference;
 using Microsoft.Extensions.AI;
@@ -57,7 +56,7 @@ namespace TicketDetailsExtractor
 					var ollamaConfig = sp.GetRequiredService<IOptions<OllamaConfig>>();
 					var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
 					var httpClient = httpClientFactory.CreateClient();
-					httpClient.Timeout = TimeSpan.FromMinutes(5);
+					httpClient.Timeout = TimeSpan.FromSeconds(ollamaConfig.Value.Timeout);
 					httpClient.BaseAddress = new Uri(ollamaConfig.Value.Url);
 
 					IChatClient chatClient = new OllamaApiClient(httpClient, ollamaConfig.Value.Model);
@@ -67,15 +66,15 @@ namespace TicketDetailsExtractor
 			}
 			else
 			{
-				services.Configure<GithubModelsConfig>(builder.Configuration.GetRequiredSection("GithubModelsConfig"));
+				services.Configure<AzureAiInferenceConfig>(builder.Configuration.GetRequiredSection("AzureAiInferenceConfig"));
 
 				services.AddSingleton(sp =>
 				{
-					var config = sp.GetRequiredService<IOptions<GithubModelsConfig>>();
+					var config = sp.GetRequiredService<IOptions<AzureAiInferenceConfig>>();
 					var endpoint = new Uri(config.Value.Url);
 					var credential = new AzureKeyCredential(config.Value.Token);
 
-					var client = new ChatCompletionsClient(endpoint, credential)
+					IChatClient client = new ChatCompletionsClient(endpoint, credential)
 						.AsIChatClient(config.Value.Model);
 
 					return client;

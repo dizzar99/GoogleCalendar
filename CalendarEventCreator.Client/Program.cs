@@ -26,16 +26,18 @@ namespace CalendarEventCreator.Client
 			builder.Services.AddControllers();
 			builder.Services.AddOpenApi();
 
-			var authUrl = builder.Configuration.GetValue<string>("AuthorizationUrl");
-
+			var ticketDetailsUrl = builder.Configuration.GetValue<string>("TicketDetailsUrl");
 			builder.Services.AddHttpClient<ITicketDetailsClient, TicketDetailsClient>(client =>
 			{
 				client.BaseAddress = new Uri("https://localhost:7143");
 			});
+
+			var authUrl = builder.Configuration.GetValue<string>("AuthorizationUrl");
 			builder.Services.AddHttpClient<IAuthorizationClient, AuthorizationClient>(client =>
 			{
 				client.BaseAddress = new Uri(authUrl);
 			});
+
 			builder.Services.AddScoped<IEventService, EventService>();
 			builder.Services.AddTransient<UploadUserDocumentUseCase>();
 			builder.Services.AddTransient<CreateCalendarEventUseCase>();

@@ -1,6 +1,6 @@
 ﻿namespace TicketDetailsExtractor
 {
-	public class GithubModelsConfig
+	public class AzureAiInferenceConfig
 	{
 		public required string Url { get; set; }
 		public required string Token { get; set; }
