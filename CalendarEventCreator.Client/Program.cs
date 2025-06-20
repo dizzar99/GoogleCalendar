@@ -21,21 +21,19 @@ namespace CalendarEventCreator.Client
 		{
 			var builder = WebApplication.CreateBuilder(args);
 
-			// Add services to the container.
-
 			builder.Services.AddControllers();
 			builder.Services.AddOpenApi();
 
 			var ticketDetailsUrl = builder.Configuration.GetValue<string>("TicketDetailsUrl");
 			builder.Services.AddHttpClient<ITicketDetailsClient, TicketDetailsClient>(client =>
 			{
-				client.BaseAddress = new Uri("https://localhost:7143");
+				client.BaseAddress = new Uri(ticketDetailsUrl!);
 			});
 
 			var authUrl = builder.Configuration.GetValue<string>("AuthorizationUrl");
 			builder.Services.AddHttpClient<IAuthorizationClient, AuthorizationClient>(client =>
 			{
-				client.BaseAddress = new Uri(authUrl);
+				client.BaseAddress = new Uri(authUrl!);
 			});
 
 			builder.Services.AddScoped<IEventService, EventService>();
@@ -65,7 +63,6 @@ namespace CalendarEventCreator.Client
 
 			var app = builder.Build();
 
-			// Configure the HTTP request pipeline.
 			if (app.Environment.IsDevelopment())
 			{
 				app.MapOpenApi();
@@ -86,21 +83,17 @@ namespace CalendarEventCreator.Client
 	{
 		public static IServiceCollection RegisterBotHandlers(this IServiceCollection services, Assembly assembly)
 		{
-			// Get all types from the assembly
 			var types = assembly.GetTypes();
 
-			// Find all classes that implement IBotHandler
 			var botHandlerTypes = types
-				.Where(t => t.IsClass && !t.IsAbstract) // Only non-abstract classes
-				.Where(t => typeof(IBotHandler).IsAssignableFrom(t)) // Classes implementing IBotHandler
+				.Where(t => t.IsClass && !t.IsAbstract)
+				.Where(t => typeof(IBotHandler).IsAssignableFrom(t))
 				.ToList();
 
-			// Register each class as its interface (IBotHandler)
 			foreach (var implementation in botHandlerTypes)
 			{
-				var service = typeof(IBotHandler); // The interface
+				var service = typeof(IBotHandler);
 
-				// Register the implementation with the interface
 				services.AddScoped(service, implementation);
 			}
 
