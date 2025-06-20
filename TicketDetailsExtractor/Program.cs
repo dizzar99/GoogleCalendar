@@ -1,10 +1,10 @@
-
+using Azure;
+using Azure.AI.Inference;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
-using Microsoft.SemanticKernel;
 using OllamaSharp;
 using Shared;
-using TicketDetailsExtractor.SemanticKernel;
+using TicketDetailsExtractor.AiService;
 using TicketDetailsExtractor.Services;
 
 namespace TicketDetailsExtractor
@@ -19,34 +19,12 @@ namespace TicketDetailsExtractor
 			builder.Services.AddOpenApi();
 
 			builder.Services.AddScoped<ITicketProcessingService, TicketProcessingService>();
-			builder.Services.AddScoped<ISemanticKernelService, SemanticKernelService>();
+			builder.Services.AddScoped<IAITextGenerationService, TextGenerationService>();
 
 			builder.Services.AddHttpClient();
-
+			builder.Services.AddAiChatClient(builder);
 			builder.Services.RegisterBackgroundServices();
-			builder.Services.Configure<OllamaConfig>(builder.Configuration.GetRequiredSection("OllamaConfig"));
-
-			builder.Services.AddSingleton(sp =>
-			{
-				var ollamaConfig = sp.GetRequiredService<IOptions<OllamaConfig>>();
-
-				var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
-				var httpClient = httpClientFactory.CreateClient();
-				httpClient.Timeout = TimeSpan.FromMinutes(5);
-				httpClient.BaseAddress = new Uri(ollamaConfig.Value.Url);
-
-				var kernel = Kernel.CreateBuilder();
-				var apiClient = new OllamaApiClient(httpClient, ollamaConfig.Value.Model);
-
-
-#pragma warning disable SKEXP0070 // Type is for evaluation purposes only and is subject to change or removal in future updates. Suppress this diagnostic to proceed.
-				kernel.AddOllamaTextGeneration(apiClient);
-#pragma warning restore SKEXP0070 // Type is for evaluation purposes only and is subject to change or removal in future updates. Suppress this diagnostic to proceed.
-
-				return kernel.Build();
-			});
-
-
+			
 			var app = builder.Build();
 			if (app.Environment.IsDevelopment())
 			{
@@ -62,6 +40,48 @@ namespace TicketDetailsExtractor
 
 			app.MapControllers();
 			app.Run();
+		}
+	}
+
+	public static class Extension
+	{
+		public static IServiceCollection AddAiChatClient(this IServiceCollection services, WebApplicationBuilder builder)
+		{
+			if (builder.Environment.IsDevelopment())
+			{
+				services.Configure<OllamaConfig>(builder.Configuration.GetRequiredSection("OllamaConfig"));
+
+				services.AddSingleton(sp =>
+				{
+					var ollamaConfig = sp.GetRequiredService<IOptions<OllamaConfig>>();
+					var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
+					var httpClient = httpClientFactory.CreateClient();
+					httpClient.Timeout = TimeSpan.FromSeconds(ollamaConfig.Value.Timeout);
+					httpClient.BaseAddress = new Uri(ollamaConfig.Value.Url);
+
+					IChatClient chatClient = new OllamaApiClient(httpClient, ollamaConfig.Value.Model);
+
+					return chatClient;
+				});
+			}
+			else
+			{
+				services.Configure<AzureAiInferenceConfig>(builder.Configuration.GetRequiredSection("AzureAiInferenceConfig"));
+
+				services.AddSingleton(sp =>
+				{
+					var config = sp.GetRequiredService<IOptions<AzureAiInferenceConfig>>();
+					var endpoint = new Uri(config.Value.Url);
+					var credential = new AzureKeyCredential(config.Value.Token);
+
+					IChatClient client = new ChatCompletionsClient(endpoint, credential)
+						.AsIChatClient(config.Value.Model);
+
+					return client;
+				});
+			}
+
+			return services;
 		}
 	}
 }

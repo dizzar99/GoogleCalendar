@@ -7,9 +7,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Azure.AI.Inference" Version="1.0.0-beta.5" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.0" />
-		<PackageReference Include="Microsoft.SemanticKernel" Version="1.56.0" />
-		<PackageReference Include="Microsoft.SemanticKernel.Abstractions" Version="1.56.0" />
+		<PackageReference Include="Microsoft.Extensions.AI.AzureAIInference" Version="9.6.0-preview.1.25310.2" />
 		<PackageReference Include="Microsoft.SemanticKernel.Connectors.Ollama" Version="1.56.0-alpha" />
 		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="9.0.1" />
 		<PackageReference Include="PdfPig" Version="0.1.9" />
