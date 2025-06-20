@@ -12,10 +12,10 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Authorization.csproj", "."]
-RUN dotnet restore "./Authorization.csproj"
+COPY ["Authorization/Authorization.csproj", "Authorization/"]
+RUN dotnet restore "./Authorization/Authorization.csproj"
 COPY . .
-WORKDIR "/src/."
+WORKDIR "/src/Authorization"
 RUN dotnet build "./Authorization.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage
