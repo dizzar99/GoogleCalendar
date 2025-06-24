@@ -15,6 +15,7 @@ namespace Authorization.Api.Controllers
 			_sender = sender;
 		}
 
+		[ServiceFilter<ApiKeyAttribute>]
 		[HttpGet("{userId}/accessToken")]
 		public async Task<IActionResult> GetAccessToken([FromRoute] string userId)
 		{

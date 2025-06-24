@@ -3,6 +3,7 @@ using CalendarEventCreator.Client.Application.EventService;
 using CalendarEventCreator.Client.Application.ExternalServiceInterfaces;
 using CalendarEventCreator.Client.Application.ExternalServiceInterfaces.TicketDetails;
 using CalendarEventCreator.Client.Application.UseCases;
+using CalendarEventCreator.Client.Config;
 using CalendarEventCreator.Client.Domain.Services;
 using CalendarEventCreator.Client.ExternalServices.Authorization;
 using CalendarEventCreator.Client.ExternalServices.GoogleServices;
@@ -30,10 +31,11 @@ namespace CalendarEventCreator.Client
 				client.BaseAddress = new Uri(ticketDetailsUrl!);
 			});
 
-			var authUrl = builder.Configuration.GetValue<string>("AuthorizationUrl");
+			var authConfig = builder.Configuration.GetRequiredSection("AuthorizationOptions").Get<AuthorizationOptions>()!;
 			builder.Services.AddHttpClient<IAuthorizationClient, AuthorizationClient>(client =>
 			{
-				client.BaseAddress = new Uri(authUrl!);
+				client.BaseAddress = new Uri(authConfig!.Url);
+				client.DefaultRequestHeaders.Add("X-Api-Key", authConfig!.ApiKey);
 			});
 
 			builder.Services.AddScoped<IEventService, EventService>();
