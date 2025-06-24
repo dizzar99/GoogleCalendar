@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 namespace Shared.BackgroundProcessing
 {
@@ -8,6 +9,7 @@ namespace Shared.BackgroundProcessing
 		public async Task Process(BackgroundTask task, AsyncServiceScope scope, CancellationToken cancellationToken)
 		{
 			_logger.LogInformation("Starting processing background task with ID:{taskId}", task.Id);
+			var stopwatch = Stopwatch.StartNew();
 
 			try
 			{
@@ -20,6 +22,11 @@ namespace Shared.BackgroundProcessing
 			{
 				_logger.LogError("Background task ID:{taskId} failed. ExceptionMessage: {message}", task.Id, ex.Message);
 				_taskManager.SetTaskError(task.Id, ex.Message);
+			}
+			finally
+			{
+				stopwatch.Stop();
+				_logger.LogInformation("Processing of background task ID:{taskId} took:{elapsedSeconds} seconds.", task.Id, stopwatch.Elapsed.TotalSeconds);
 			}
 		}
 	}
