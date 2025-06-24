@@ -31,8 +31,7 @@ namespace CalendarEventCreator.Client
 				client.BaseAddress = new Uri(ticketDetailsUrl!);
 			});
 
-			var authConfig = new AuthorizationOptions();
-			builder.Configuration.GetRequiredSection("AuthorizationOptions").Bind(authConfig);
+			var authConfig = builder.Configuration.GetRequiredSection("AuthorizationOptions").Get<AuthorizationOptions>()!;
 			builder.Services.AddHttpClient<IAuthorizationClient, AuthorizationClient>(client =>
 			{
 				client.BaseAddress = new Uri(authConfig!.Url);
