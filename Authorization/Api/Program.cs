@@ -18,7 +18,7 @@ namespace Authorization.Api
 			builder.Services.AddControllers();
 			builder.Services.AddOpenApi();
 			builder.Services.ConfigureServices(builder.Configuration);
-
+			
 			var app = builder.Build();
 
 			if (app.Environment.IsDevelopment())
@@ -49,6 +49,8 @@ namespace Authorization.Api
 		}
 		public static IServiceCollection ConfigureServices(this IServiceCollection services, IConfiguration configuration)
 		{
+			services.Configure<Configuration>(configuration.GetSection("Configuration"));
+
 			services.Configure<AuthorizationOptions>(configuration.GetSection("Authorization"));
 			services.AddMemoryCache();
 
@@ -71,6 +73,8 @@ namespace Authorization.Api
 			services.AddScoped<IDomainEventPublisher, DomainEventPublisher>();
 			services.AddScoped<IUserRepository, UserRepository>();
 			services.AddHttpClient<IOAuthService, OAuthService>();
+
+			services.AddScoped<ApiKeyAttribute>();
 
 			return services;
 		}

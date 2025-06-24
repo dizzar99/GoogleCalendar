@@ -30,7 +30,6 @@ namespace Shared.BackgroundProcessing
 			while (!stoppingToken.IsCancellationRequested)
 			{
 				var taskItem = await _taskQueue.DequeueTask(stoppingToken);
-				await _semaphore.WaitAsync(stoppingToken);
 
 				var task = ProcessTaskAsync(taskItem, stoppingToken);
 				activeTasks.Add(task);
@@ -45,6 +44,8 @@ namespace Shared.BackgroundProcessing
 		{
 			try
 			{
+				await _semaphore.WaitAsync(cancellationToken);
+
 				await using var scope = _scopeFactory.CreateAsyncScope();
 				var processor = scope.ServiceProvider.GetRequiredService<IBackgroundTaskProcessor>();
 				await processor.Process(task, scope, cancellationToken);

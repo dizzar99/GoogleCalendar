@@ -11,7 +11,6 @@ namespace Shared
 			services.AddSingleton<IBackgroundTaskManager, BackgroundTaskManager>();
 			services.AddTransient<IBackgroundTaskProcessor,  BackgroundTaskProcessor>();
 
-			//services.AddSingleton<TaskProcessorFactory>();
 			services.AddHostedService<QueueHostedService>();
 
 			return services;
