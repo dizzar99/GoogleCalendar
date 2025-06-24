@@ -36,7 +36,7 @@ jobs:
       with:
           images: ${{ matrix.image }}
           tags: |
-            type=sha,prefix=,value=${{ github.sha }}
+            constant=latest
           
     - name: Build and push Docker images
       uses: docker/build-push-action@v3
