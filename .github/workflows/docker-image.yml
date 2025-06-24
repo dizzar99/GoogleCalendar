@@ -34,7 +34,7 @@ jobs:
       id: meta
       uses: docker/metadata-action@v5
       with:
-          images: ${{ inputs.image }}
+          images: ${{ matrix.image }}
           tags: |
             type=sha,prefix=,value=${{ github.sha }}
           
