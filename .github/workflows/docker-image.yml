@@ -34,7 +34,9 @@ jobs:
       id: meta
       uses: docker/metadata-action@v5
       with:
-        images: ${{ matrix.image }}
+          images: ${{ inputs.image }}
+          tags: |
+            type=sha,prefix=,value=${{ github.sha }}
           
     - name: Build and push Docker images
       uses: docker/build-push-action@v3
