@@ -36,7 +36,7 @@ jobs:
       with:
           images: ${{ matrix.image }}
           tags: |
-            type=constant,value=latest
+            latest
           
     - name: Build and push Docker images
       uses: docker/build-push-action@v3
