@@ -1,11 +1,10 @@
-﻿namespace Shared.BackgroundProcessing
+﻿using Shared.BackgroundProcessing.Results;
+
+namespace Shared.BackgroundProcessing
 {
 	public interface IBackgroundTaskManager
 	{
 		TaskResult GetTaskResult(Guid taskId);
-		void SetTaskResult(Guid taskId, object result);
-		void SetTaskError(Guid taskId, string error);
-		void SetProcessingStatus(Guid taskId);
-		void SubmitTask(Guid taskId);
+		void UpdateStatus(Guid taskId, TaskResult result);
 	}
 }

@@ -1,6 +1,9 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Shared.BackgroundEvents.Abstraction;
+using Shared.BackgroundProcessing.BackgroundTasks;
+using Shared.BackgroundProcessing.Results;
 
 namespace Shared.BackgroundProcessing
 {
@@ -10,15 +13,18 @@ namespace Shared.BackgroundProcessing
 		private readonly IBackgroundTaskQueue _taskQueue;
 		private readonly IServiceScopeFactory _scopeFactory;
 		private readonly SemaphoreSlim _semaphore;
+		private readonly ISubject<TaskResult> _eventPublisher;
 
 		public QueueHostedService(IBackgroundTaskQueue taskQueue,
 			IServiceScopeFactory scopeFactory,
+			ISubject<TaskResult> eventPublisher,
 			ILogger<QueueHostedService> logger)
 		{
 			_logger = logger;
 			_taskQueue = taskQueue;
 			_scopeFactory = scopeFactory;
-			_semaphore = new SemaphoreSlim(2);
+			_semaphore = new SemaphoreSlim(200);
+			_eventPublisher = eventPublisher;
 		}
 
 		protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -40,7 +46,7 @@ namespace Shared.BackgroundProcessing
 			await Task.WhenAll(activeTasks);
 		}
 
-		private async Task ProcessTaskAsync(BackgroundTask task, CancellationToken cancellationToken)
+		private async Task ProcessTaskAsync(BaseBackgroundTask task, CancellationToken cancellationToken)
 		{
 			try
 			{
@@ -48,7 +54,8 @@ namespace Shared.BackgroundProcessing
 
 				await using var scope = _scopeFactory.CreateAsyncScope();
 				var processor = scope.ServiceProvider.GetRequiredService<IBackgroundTaskProcessor>();
-				await processor.Process(task, scope, cancellationToken);
+				var taskResult = await processor.Process(task, scope, cancellationToken);
+				await _eventPublisher.Publish(taskResult);
 			}
 			finally
 			{

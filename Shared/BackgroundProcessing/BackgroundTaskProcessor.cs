@@ -1,26 +1,50 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Shared.BackgroundProcessing.BackgroundTasks;
+using Shared.BackgroundProcessing.Results;
+using System.Diagnostics;
 
 namespace Shared.BackgroundProcessing
 {
 	internal class BackgroundTaskProcessor(IBackgroundTaskManager _taskManager, ILogger<BackgroundTaskProcessor> _logger) : IBackgroundTaskProcessor
 	{
-		public async Task Process(BackgroundTask task, AsyncServiceScope scope, CancellationToken cancellationToken)
+		public async Task<TaskResult> Process(BaseBackgroundTask task, AsyncServiceScope scope, CancellationToken cancellationToken)
 		{
 			_logger.LogInformation("Starting processing background task with ID:{taskId}", task.Id);
 
+			TaskResult taskResult;
 			try
 			{
-				_taskManager.SetProcessingStatus(task.Id);
-				var result = await task.Task(scope, cancellationToken);
+				var processingStatus = new ProcessingTaskResult(task.Id);
+				_taskManager.UpdateStatus(task.Id, processingStatus);
+
+				await task.ExecuteAsync(scope, cancellationToken);
+
+				if (task is BackgroundTaskWithResult<object> taskWithResult)
+				{
+					taskResult = new CompletedTaskResult<object>(task.Id, taskWithResult.Result);
+				}
+				else
+				{
+					taskResult = new CompletedTaskResult(task.Id);
+				}
+
 				_logger.LogInformation("Processing of background task ID:{taskId} completed successfully.", task.Id);
-				_taskManager.SetTaskResult(task.Id, result);
+				_taskManager.UpdateStatus(task.Id, taskResult);
 			}
 			catch (Exception ex)
 			{
 				_logger.LogError("Background task ID:{taskId} failed. ExceptionMessage: {message}", task.Id, ex.Message);
-				_taskManager.SetTaskError(task.Id, ex.Message);
+				taskResult = new FailedTaskResult(task.Id, ex.Message);
+				_taskManager.UpdateStatus(task.Id, taskResult);
 			}
+			finally
+			{
+				stopwatch.Stop();
+				_logger.LogInformation("Processing of background task ID:{taskId} took:{elapsedSeconds} seconds.", task.Id, stopwatch.Elapsed.TotalSeconds);
+			}
+
+			return taskResult;
 		}
 	}
 }

@@ -1,9 +1,11 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Shared.BackgroundProcessing.BackgroundTasks;
+using Shared.BackgroundProcessing.Results;
 
 namespace Shared.BackgroundProcessing
 {
 	internal interface IBackgroundTaskProcessor
 	{
-		Task Process(BackgroundTask task, AsyncServiceScope scope, CancellationToken token);
+		Task<TaskResult> Process(BaseBackgroundTask task, AsyncServiceScope scope, CancellationToken token);
 	}
 }
