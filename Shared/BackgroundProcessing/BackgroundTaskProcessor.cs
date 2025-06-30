@@ -11,6 +11,7 @@ namespace Shared.BackgroundProcessing
 		public async Task<TaskResult> Process(BaseBackgroundTask task, AsyncServiceScope scope, CancellationToken cancellationToken)
 		{
 			_logger.LogInformation("Starting processing background task with ID:{taskId}", task.Id);
+			var stopwatch = Stopwatch.StartNew();
 
 			TaskResult taskResult;
 			try
