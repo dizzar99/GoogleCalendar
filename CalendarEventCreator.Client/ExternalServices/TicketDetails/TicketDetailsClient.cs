@@ -43,7 +43,7 @@ namespace CalendarEventCreator.Client.ExternalServices.TicketDetails
 				var responseBody = await response.Content.ReadAsStringAsync();
 				var status = JsonSerializer.Deserialize<TicketStatusResponse>(responseBody);
 
-				if (status.Status == TicketStatus.Completed)
+				if (status.IsFinished)
 				{
 					return status.Result;
 				}
@@ -67,6 +67,8 @@ namespace CalendarEventCreator.Client.ExternalServices.TicketDetails
 			[JsonPropertyName("result")]
 
 			public TicketDetailsDto Result { get; set; }
+
+			public bool IsFinished => Status == TicketStatus.Completed || Status == TicketStatus.Failed;
 		}
 
 		private enum TicketStatus

@@ -29,8 +29,6 @@ namespace CalendarEventCreator.Client.Telegram.Handlers.DocUpload
 
 				var createdEvent = await eventService.CreateEventFromAttachment(userId, fileDetails, token);
 				await eventManager.SaveEvent(createdEvent);
-
-				return createdEvent;
 			});
 
 			var message = Messages.TicketsFileAccepted();
