@@ -25,7 +25,7 @@ namespace Shared.BackgroundEvents
 				{
 					var eventData = await _eventPublisher.DequeueAsync(stoppingToken);
 
-					var scope = _scopeFactory.CreateScope();
+					using var scope = _scopeFactory.CreateScope();
 					var observers = scope.ServiceProvider.GetServices<Abstraction.IObserver<T>>();
 
 					foreach (var observer in observers)
