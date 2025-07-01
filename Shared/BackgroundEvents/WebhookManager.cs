@@ -15,12 +15,12 @@ namespace Shared.BackgroundEvents
 			_webhookRegistry = webhookRegistry;
 		}
 
-		public async Task Handle(TaskResult e)
+		public async Task Handle(TaskResult taskResult)
 		{
-			if (_webhookRegistry.TryGetWebhook(e.Id, out var webhook))
+			if (_webhookRegistry.TryGetWebhook(taskResult.Id, out var webhook))
 			{
 				var httpClient = _httpClientFactory.CreateClient();
-				var json = JsonSerializer.Serialize((dynamic)e);
+				var json = JsonSerializer.Serialize((dynamic)taskResult);
 
 				var response = await httpClient.PostAsJsonAsync(webhook, (string)json);
 			}

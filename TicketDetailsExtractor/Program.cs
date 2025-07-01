@@ -4,6 +4,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OllamaSharp;
 using Shared;
+using Shared.ActivityWrapper;
 using TicketDetailsExtractor.AiService;
 using TicketDetailsExtractor.Services;
 
@@ -24,7 +25,9 @@ namespace TicketDetailsExtractor
 			builder.Services.AddHttpClient();
 			builder.Services.AddAiChatClient(builder);
 			builder.Services.RegisterBackgroundServices();
-			
+
+			builder.Services.AddActivitySourceServices(builder.Configuration);
+
 			var app = builder.Build();
 			if (app.Environment.IsDevelopment())
 			{

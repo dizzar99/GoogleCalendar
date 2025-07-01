@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Shared.BackgroundProcessing.BackgroundTasks;
 using Shared.BackgroundProcessing.Results;
+using System.Diagnostics;
 using System.Threading.Channels;
 
 namespace Shared.BackgroundProcessing

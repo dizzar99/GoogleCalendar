@@ -1,15 +1,20 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Shared.ActivityWrapper;
 using Shared.BackgroundProcessing.BackgroundTasks;
 using Shared.BackgroundProcessing.Results;
 using System.Diagnostics;
 
 namespace Shared.BackgroundProcessing
 {
-	internal class BackgroundTaskProcessor(IBackgroundTaskManager _taskManager, ILogger<BackgroundTaskProcessor> _logger) : IBackgroundTaskProcessor
+	internal class BackgroundTaskProcessor(IBackgroundTaskManager _taskManager, 
+		ILogger<BackgroundTaskProcessor> _logger,
+		ActivityHelper _activityHelper) : IBackgroundTaskProcessor
 	{
 		public async Task<TaskResult> Process(BaseBackgroundTask task, AsyncServiceScope scope, CancellationToken cancellationToken)
 		{
+			using var activity = StartBackgroundActivity(task);
+
 			_logger.LogInformation("Starting processing background task with ID:{taskId}", task.Id);
 			var stopwatch = Stopwatch.StartNew();
 
@@ -46,6 +51,18 @@ namespace Shared.BackgroundProcessing
 			}
 
 			return taskResult;
+		}
+
+		private Activity StartBackgroundActivity(ActivityContextWrapper activityContext)
+		{
+			var activity = _activityHelper.StartActivity("Start background processing", activityContext);
+
+			if (activity != null)
+			{
+				activity.SetTag("messaging.system", "background_task");
+			}
+
+			return activity;
 		}
 	}
 }
