@@ -42,7 +42,7 @@ namespace TicketDetailsExtractor.AiService
 				Example Output:
 				{
 				    "EventName": "Театр",
-				    "EventDateTime": "Friday at 3 PM",
+				    "EventDateTime": "2025-07-15T00:00:00",
 				    "EventLocation": "Молодежный театр",
 				    "EventDescription": null
 				}
@@ -55,7 +55,7 @@ namespace TicketDetailsExtractor.AiService
 				Example Output:
 				{
 				    "EventName": "Театр",
-				    "EventDateTime": "12/12/2025 15:00",
+				    "EventDateTime": "2025-12-12T15:00:00",
 				    "EventLocation": "Молодежный театр",
 				    "EventDescription": null
 				}
@@ -67,7 +67,7 @@ namespace TicketDetailsExtractor.AiService
 				"
 				{
 				    "EventName": "Театр",
-				    "EventDateTime": "12/12/2025 15:00",
+				    "EventDateTime": "2025-12-12T15:00:00",
 				    "EventLocation": "Молодежный театр",
 				    "EventDescription": null
 				}
@@ -78,7 +78,7 @@ namespace TicketDetailsExtractor.AiService
 				```json
 				{
 				    "EventName": "Театр",
-				    "EventDateTime": "12/12/2025 15:00",
+				    "EventDateTime": "2025-12-12T15:00:00",
 				    "EventLocation": "Молодежный театр",
 				    "EventDescription": null
 				}

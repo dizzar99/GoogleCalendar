@@ -11,12 +11,10 @@ namespace TicketDetailsExtractor.Controllers
 	public class TicketController : ControllerBase
 	{
 		private readonly IBackgroundTaskQueue _backgroundTaskQueue;
-		private readonly IBackgroundTaskManager _backgroundTaskManager;
 		private readonly WebhookRegistry _webhookRegistry;
 
-		public TicketController(IBackgroundTaskQueue taskQueue, IBackgroundTaskManager taskManager, WebhookRegistry registry)
+		public TicketController(IBackgroundTaskQueue taskQueue, WebhookRegistry registry)
 		{
-			_backgroundTaskManager = taskManager;
 			_backgroundTaskQueue = taskQueue;
 			_webhookRegistry = registry;
 		}
@@ -60,19 +58,6 @@ namespace TicketDetailsExtractor.Controllers
 		/// </summary>
 		/// <param name="ticketFile">The uploaded ticket file (PDF).</param>
 		/// <returns>Extracted event details (Name, Date/Time, Place).</returns>
-		//[HttpGet("result/{requestId:guid}")]
-		//public IActionResult GetResult([FromRoute] Guid requestId)
-		//{
-		//	var taskResult = _backgroundTaskManager.GetTaskResult(requestId);
-
-		//	return Ok(taskResult);
-		//}
-
-		/// <summary>
-		/// Accepts a file (PDF) and extracts event details from it.
-		/// </summary>
-		/// <param name="ticketFile">The uploaded ticket file (PDF).</param>
-		/// <returns>Extracted event details (Name, Date/Time, Place).</returns>
 		[HttpGet("test")]
 		public async Task<IActionResult> EnqueueTask()
 		{
@@ -101,7 +86,6 @@ namespace TicketDetailsExtractor.Controllers
 		[HttpPost("webhook")]
 		public async Task<IActionResult> WebhookResult(FailedTaskResult res)
 		{
-
 			return Accepted(res);
 		}
 	}

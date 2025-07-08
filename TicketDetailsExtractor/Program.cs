@@ -22,18 +22,11 @@ namespace TicketDetailsExtractor
 
 			builder.Services.AddScoped<ITicketProcessingService, TicketProcessingService>();
 			builder.Services.AddScoped<IVoiceMessageProcessingService, VoiceMessageProcessingService>();
-			builder.Services.AddScoped<VoiceMessageProcessingService, VoiceMessageProcessingService>();
-			//builder.Services.AddScoped<IAITextGenerationService, TextGenerationService>();
-			//builder.Services.AddScoped<AudioService>();
 
 			builder.Services.AddKeyedScoped<IAiChatService, TicketAiChatService>(TicketAiChatService.ServiceKey);
 			builder.Services.AddKeyedScoped<IAiChatService, VoiceMessageAiChatService>(VoiceMessageAiChatService.ServiceKey);
 
-			builder.Services.AddHttpClient<VoiceConverterService>(opts =>
-			{
-				opts.BaseAddress = new Uri("https://api.assemblyai.com");
-				opts.DefaultRequestHeaders.Add("authorization", "b9e4e0b5484542a9a024a56c3d944f3a");
-			});
+			builder.Services.AddVoiceConverterService(builder.Configuration);
 
 			builder.Services.AddHttpClient();
 			builder.Services.AddAiChatClient(builder);
@@ -61,6 +54,18 @@ namespace TicketDetailsExtractor
 
 	public static class Extension
 	{
+		public static IServiceCollection AddVoiceConverterService(this IServiceCollection services, IConfiguration config)
+		{
+			var options = config.GetRequiredSection(nameof(VoiceConverterOptions)).Get<VoiceConverterOptions>();
+
+			services.AddHttpClient<VoiceConverterService>(opts =>
+			{
+				opts.BaseAddress = new Uri(options.Url);
+				opts.DefaultRequestHeaders.Add("authorization", options.ApiKey);
+			});
+
+			return services;
+		}
 		public static IServiceCollection AddAiChatClient(this IServiceCollection services, WebApplicationBuilder builder)
 		{
 			if (builder.Environment.IsDevelopment())
@@ -83,17 +88,6 @@ namespace TicketDetailsExtractor
 			else
 			{
 				services.Configure<AzureAiInferenceConfig>(builder.Configuration.GetRequiredSection("AzureAiInferenceConfig"));
-
-				//services.AddSingleton(sp =>
-				//{
-				//	var config = sp.GetRequiredService<IOptions<AzureAiInferenceConfig>>();
-				//	var endpoint = new Uri(config.Value.Url);
-				//	var credential = new AzureKeyCredential(config.Value.Token);
-
-				//	ChatCompletionsClient client = new ChatCompletionsClient(endpoint, credential);
-
-				//	return client;
-				//});
 
 				services.AddSingleton(sp =>
 				{

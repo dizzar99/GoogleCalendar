@@ -28,7 +28,7 @@ namespace CalendarEventCreator.Client.ExternalServices.Authorization
 		{
 			var response = await _httpClient.GetAsync($"auth/url?userId={userGuid}");
 			var responseBody = await response.Content.ReadAsStringAsync();
-			var responseJson = JsonSerializer.Deserialize<AuthUrlResponce>(responseBody);
+			var responseJson = JsonSerializer.Deserialize<AuthUrlResponse>(responseBody);
 
 			return responseJson.AuthUrl;
 		}
@@ -39,7 +39,7 @@ namespace CalendarEventCreator.Client.ExternalServices.Authorization
 			public string AccessToken { get; set; }
 		}
 
-		private class AuthUrlResponce
+		private class AuthUrlResponse
 		{
 			[JsonPropertyName("url")]
 			public string AuthUrl { get; set; }

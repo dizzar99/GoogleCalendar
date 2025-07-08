@@ -34,18 +34,5 @@ namespace TicketDetailsExtractor.Services
 			var result = await _chatService.GetLLMResponse<TicketDetailsDto>(prompt);
 			return result;
 		}
-
-		//private TicketDetailsDto ParseResponse(string response)
-		//{
-		//	try
-		//	{
-		//		return JsonSerializer.Deserialize<TicketDetailsDto>(response);
-		//	}
-		//	catch (JsonException ex)
-		//	{
-		//		_logger.LogError("LLM Response: {response}", response);
-		//		throw new InvalidOperationException("Failed to parse LLM response.", ex);
-		//	}
-		//}
 	}
 }
