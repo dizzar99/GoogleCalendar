@@ -6,6 +6,7 @@ using OllamaSharp;
 using Shared;
 using Shared.ActivityWrapper;
 using TicketDetailsExtractor.AiService;
+using TicketDetailsExtractor.ExternalServices;
 using TicketDetailsExtractor.Services;
 
 namespace TicketDetailsExtractor
@@ -20,7 +21,19 @@ namespace TicketDetailsExtractor
 			builder.Services.AddOpenApi();
 
 			builder.Services.AddScoped<ITicketProcessingService, TicketProcessingService>();
-			builder.Services.AddScoped<IAITextGenerationService, TextGenerationService>();
+			builder.Services.AddScoped<IVoiceMessageProcessingService, VoiceMessageProcessingService>();
+			builder.Services.AddScoped<VoiceMessageProcessingService, VoiceMessageProcessingService>();
+			//builder.Services.AddScoped<IAITextGenerationService, TextGenerationService>();
+			//builder.Services.AddScoped<AudioService>();
+
+			builder.Services.AddKeyedScoped<IAiChatService, TicketAiChatService>(TicketAiChatService.ServiceKey);
+			builder.Services.AddKeyedScoped<IAiChatService, VoiceMessageAiChatService>(VoiceMessageAiChatService.ServiceKey);
+
+			builder.Services.AddHttpClient<VoiceConverterService>(opts =>
+			{
+				opts.BaseAddress = new Uri("https://api.assemblyai.com");
+				opts.DefaultRequestHeaders.Add("authorization", "b9e4e0b5484542a9a024a56c3d944f3a");
+			});
 
 			builder.Services.AddHttpClient();
 			builder.Services.AddAiChatClient(builder);
@@ -71,18 +84,29 @@ namespace TicketDetailsExtractor
 			{
 				services.Configure<AzureAiInferenceConfig>(builder.Configuration.GetRequiredSection("AzureAiInferenceConfig"));
 
+				//services.AddSingleton(sp =>
+				//{
+				//	var config = sp.GetRequiredService<IOptions<AzureAiInferenceConfig>>();
+				//	var endpoint = new Uri(config.Value.Url);
+				//	var credential = new AzureKeyCredential(config.Value.Token);
+
+				//	ChatCompletionsClient client = new ChatCompletionsClient(endpoint, credential);
+
+				//	return client;
+				//});
+
 				services.AddSingleton(sp =>
 				{
 					var config = sp.GetRequiredService<IOptions<AzureAiInferenceConfig>>();
 					var endpoint = new Uri(config.Value.Url);
 					var credential = new AzureKeyCredential(config.Value.Token);
 
-					IChatClient client = new ChatCompletionsClient(endpoint, credential)
+					return new ChatCompletionsClient(endpoint, credential)
 						.AsIChatClient(config.Value.Model);
-
-					return client;
 				});
 			}
+
+			
 
 			return services;
 		}

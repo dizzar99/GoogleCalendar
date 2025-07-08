@@ -6,6 +6,7 @@ using Authorization.Domain.Interfaces;
 using Authorization.Infrastructure;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Shared.ActivityWrapper;
 
 namespace Authorization.Api
 {
@@ -75,6 +76,8 @@ namespace Authorization.Api
 			services.AddHttpClient<IOAuthService, OAuthService>();
 
 			services.AddScoped<ApiKeyAttribute>();
+
+			services.AddActivitySourceServices(configuration);
 
 			return services;
 		}

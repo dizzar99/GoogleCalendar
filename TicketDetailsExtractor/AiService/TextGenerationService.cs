@@ -1,6 +1,5 @@
 ﻿
 using Microsoft.Extensions.AI;
-using TicketDetailsExtractor.DTO;
 
 namespace TicketDetailsExtractor.AiService
 {
@@ -47,7 +46,9 @@ The text may include additional information unrelated to the event details (e.g.
   }}
 
 !Important: The output should contain only JSON document without any text before and after it, and without any prefixes as ```json and postfixes. Do not place any another text except JSON document in the output.
-The result should only contain a valid JSON document that can be deserialized into object";
+The result should only contain a valid JSON document that can be deserialized into object
+
+If it is not possible to extract all necessary details, then provide a json of the specified format that contain empty fields";
 
 			return systemMessage;
 		}

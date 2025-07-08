@@ -1,4 +1,5 @@
 ﻿using CalendarEventCreator.Client.Telegram.Handlers.Abstractions;
+using System.Diagnostics;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 
@@ -8,11 +9,13 @@ namespace CalendarEventCreator.Client.Telegram.Services
 	{
 		private readonly ITelegramBotClient _telegramClient;
 		private readonly IServiceScopeFactory _scopeFactory;
+		private readonly ActivitySource _activitySource;
 
-		public TelegramService(ITelegramBotClientFactory telegramClient, IServiceScopeFactory factory)
+		public TelegramService(ITelegramBotClientFactory telegramClient, IServiceScopeFactory factory, ActivitySource activitySource)
 		{
 			_telegramClient = telegramClient.TelegramBotClient;
 			_scopeFactory = factory;
+			_activitySource = activitySource;
 		}
 
 		public async Task StartAsync()
@@ -25,6 +28,8 @@ namespace CalendarEventCreator.Client.Telegram.Services
 
 		private async Task HandleUpdateAsync(ITelegramBotClient botClient, Update update, CancellationToken cancellationToken)
 		{
+			using var activity = CreateActivity(update);
+
 			await using var scope = _scopeFactory.CreateAsyncScope();
 
 			var handlers = scope.ServiceProvider.GetServices<IBotHandler>()
@@ -41,6 +46,16 @@ namespace CalendarEventCreator.Client.Telegram.Services
 		{
 			Console.WriteLine($"Error: {exception.Message}");
 			return Task.CompletedTask;
+		}
+
+		private Activity CreateActivity(Update update)
+		{
+			var activity = _activitySource.StartActivity("Telegram Message Handler", ActivityKind.Server);
+
+			activity?.SetTag("userId", update.Message.Chat.Id);
+			activity?.SetTag("userName", update.Message.Chat.FirstName);
+
+			return activity;
 		}
 	}
 }

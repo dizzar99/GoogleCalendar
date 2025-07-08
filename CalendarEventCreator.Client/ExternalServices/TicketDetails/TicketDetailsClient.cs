@@ -1,5 +1,6 @@
 ﻿using CalendarEventCreator.Client.Application.ExternalServiceInterfaces.TicketDetails;
 using CalendarEventCreator.Client.Application.Models;
+using Shared.Core;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -12,6 +13,24 @@ namespace CalendarEventCreator.Client.ExternalServices.TicketDetails
 		public TicketDetailsClient(HttpClient httpClient)
 		{
 			_httpClient = httpClient;
+		}
+
+		public async Task<Guid> SubmitVoiceMessage(byte[] file)
+		{
+			using var content = new MultipartFormDataContent();
+			using var memoryStream = new MemoryStream(file);
+			var streamContent = new StreamContent(memoryStream);
+
+			content.Add(streamContent, "voiceMessage", "test.mp3");
+
+			var response = await _httpClient.PostAsync("audio/extract", content);
+
+			response.EnsureSuccessStatusCode();
+
+			var responseBody = await response.Content.ReadAsStringAsync();
+			var responseJson = JsonSerializer.Deserialize<SubmitTicketResponse>(responseBody);
+
+			return responseJson.RequestId;
 		}
 
 		public async Task<Guid> SubmitTicketDetailsRequestAsync(FileDetails file)
@@ -33,11 +52,11 @@ namespace CalendarEventCreator.Client.ExternalServices.TicketDetails
 			return responseJson.RequestId;
 		}
 
-		public async Task<TicketDetailsDto> PollForResultsAsync(Guid requestGuid, CancellationToken cancellationToken)
+		public async Task<Result<TicketDetailsDto, Unit>> PollForResultsAsync(Guid requestGuid, CancellationToken cancellationToken)
 		{
 			while (!cancellationToken.IsCancellationRequested)
 			{
-				var response = await _httpClient.GetAsync($"tickets/result/{requestGuid}");
+				var response = await _httpClient.GetAsync($"result/{requestGuid}");
 				response.EnsureSuccessStatusCode();
 
 				var responseBody = await response.Content.ReadAsStringAsync();
@@ -45,13 +64,18 @@ namespace CalendarEventCreator.Client.ExternalServices.TicketDetails
 
 				if (status.IsFinished)
 				{
-					return status.Result;
+					if (status.Status == TicketStatus.Completed)
+					{
+						return Result<TicketDetailsDto, Unit>.SuccessResult(status.Result);
+					}
+
+					return Result<TicketDetailsDto, Unit>.FailureResult(Unit.Value);
 				}
 
 				await Task.Delay(3000, cancellationToken);
 			}
 
-			throw new TaskCanceledException("Polling was canceled.");
+			return Result<TicketDetailsDto, Unit>.FailureResult(Unit.Value);
 		}
 
 		private class SubmitTicketResponse

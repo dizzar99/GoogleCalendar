@@ -40,12 +40,7 @@ namespace TicketDetailsExtractor.Controllers
 				return BadRequest("Only PDF files are supported.");
 			}
 
-			byte[] fileContent;
-			using (var memoryStream = new MemoryStream())
-			{
-				await ticketFile.CopyToAsync(memoryStream);
-				fileContent = memoryStream.ToArray();
-			}
+			byte[] fileContent = await ticketFile.ToArray();
 
 			var guid = await _backgroundTaskQueue.EnqueueTask(async (scope, token) =>
 			{
@@ -54,7 +49,10 @@ namespace TicketDetailsExtractor.Controllers
 				return await ticketProcessingService.ExtractEventDetailsAsync(fileContent);
 			});
 
-			return Accepted(guid);
+			return Accepted(new
+			{
+				result = guid,
+			});
 		}
 
 		/// <summary>
@@ -62,13 +60,13 @@ namespace TicketDetailsExtractor.Controllers
 		/// </summary>
 		/// <param name="ticketFile">The uploaded ticket file (PDF).</param>
 		/// <returns>Extracted event details (Name, Date/Time, Place).</returns>
-		[HttpGet("result/{requestId:guid}")]
-		public IActionResult GetResult([FromRoute] Guid requestId)
-		{
-			var taskResult = _backgroundTaskManager.GetTaskResult(requestId);
+		//[HttpGet("result/{requestId:guid}")]
+		//public IActionResult GetResult([FromRoute] Guid requestId)
+		//{
+		//	var taskResult = _backgroundTaskManager.GetTaskResult(requestId);
 
-			return Ok(taskResult);
-		}
+		//	return Ok(taskResult);
+		//}
 
 		/// <summary>
 		/// Accepts a file (PDF) and extracts event details from it.
