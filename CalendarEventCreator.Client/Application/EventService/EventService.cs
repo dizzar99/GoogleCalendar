@@ -1,6 +1,7 @@
 ﻿using CalendarEventCreator.Client.Application.Models;
 using CalendarEventCreator.Client.Application.UseCases;
 using CalendarEventCreator.Client.Domain.Entities;
+using Shared.Core;
 
 namespace CalendarEventCreator.Client.Application.EventService
 {
@@ -17,20 +18,26 @@ namespace CalendarEventCreator.Client.Application.EventService
 			_uploadUserDocumentUseCase = uploadUserDocumentUseCase;
 		}
 
-		public async Task<CalendarEvent> CreateEventFromAttachment(long userId, FileDetails fileDetails, CancellationToken cancellationToken)
+		public async Task<Result<CalendarEvent, Unit>> CreateEventFromAttachment(long userId, FileDetails fileDetails, CancellationToken cancellationToken)
 		{
 			var ticketDetails = await _getEventDetailsUseCase.ExtractDetails(fileDetails, cancellationToken);
+
+			if (ticketDetails.IsFailure)
+			{
+				return Result<CalendarEvent, Unit>.FailureResult(Unit.Value);
+			}
+
 			var uploadDocResult = await _uploadUserDocumentUseCase.Process(userId, fileDetails);
 
 			var newEvent = new CalendarEventBuilder()
 				.WithUserId(userId)
-				.WithName(ticketDetails.EventName)
-				.WithLocation(ticketDetails.EventPlaceAddress)
-				.WithDateTime(ticketDetails.EventDateTime)
+				.WithName(ticketDetails.Success.EventName)
+				.WithLocation(ticketDetails.Success.EventPlaceAddress)
+				.WithDateTime(ticketDetails.Success.EventDateTime)
 				.WithAttachment(new Attachment(fileDetails.FileName, uploadDocResult.Url))
 				.Build();
 
-			return newEvent;
+			return Result<CalendarEvent, Unit>.SuccessResult(newEvent);
 		}
 	}
 }

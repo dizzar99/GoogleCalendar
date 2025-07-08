@@ -1,28 +1,15 @@
-﻿
-using Microsoft.Extensions.AI;
-using TicketDetailsExtractor.DTO;
+﻿using Microsoft.Extensions.AI;
+using System.Diagnostics;
 
 namespace TicketDetailsExtractor.AiService
 {
-	public class TextGenerationService(IChatClient _client) : IAITextGenerationService
+	public class TicketAiChatService : AiChatService
 	{
-		public async Task<string> ExtractDetailsFromPromptAsync(string prompt)
-		{
-			var systemMessage = GetSystemMessage();
+		public const string ServiceKey = nameof(TicketAiChatService);
+		public TicketAiChatService(IChatClient client, ILogger<AiChatService> logger, ActivitySource activitySource) : base(client, logger, activitySource)
+		{ }
 
-			var messages = new List<ChatMessage>
-			{
-				new ChatMessage(ChatRole.System, systemMessage),
-				new ChatMessage(ChatRole.User, prompt)
-			};
-
-			var response = await _client.GetResponseAsync(messages);
-
-			return response.Text;
-
-		}
-
-		private string GetSystemMessage()
+		protected override IEnumerable<string> GetSystemMessage()
 		{
 			var systemMessage = $@"
 You are an intelligent assistant tasked with extracting specific details from a ticket text. Your goal is to identify and return the following event details in JSON format:
@@ -47,9 +34,11 @@ The text may include additional information unrelated to the event details (e.g.
   }}
 
 !Important: The output should contain only JSON document without any text before and after it, and without any prefixes as ```json and postfixes. Do not place any another text except JSON document in the output.
-The result should only contain a valid JSON document that can be deserialized into object";
+The result should only contain a valid JSON document that can be deserialized into object
 
-			return systemMessage;
+If it is not possible to extract all necessary details, then provide a json of the specified format that contain empty fields";
+
+			yield return systemMessage;
 		}
 	}
 }

@@ -3,7 +3,7 @@ using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.PageSegmenter;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.WordExtractor;
 
-namespace TicketDetailsExtractor.Services
+namespace TicketDetailsExtractor.ExternalServices
 {
 	public static class PdfContentTextExtractor
 	{

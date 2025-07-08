@@ -11,8 +11,8 @@
 
 	public class CompletedTaskResult<T> : CompletedTaskResult
 	{
-		public T Value { get; set; }
+		public T Result { get; set; }
 
-		public CompletedTaskResult(Guid guid, T result) : base(guid) => Value = result;
+		public CompletedTaskResult(Guid guid, T result) : base(guid) => Result = result;
 	}
 }

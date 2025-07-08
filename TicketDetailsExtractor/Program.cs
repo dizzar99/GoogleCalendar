@@ -6,6 +6,7 @@ using OllamaSharp;
 using Shared;
 using Shared.ActivityWrapper;
 using TicketDetailsExtractor.AiService;
+using TicketDetailsExtractor.ExternalServices;
 using TicketDetailsExtractor.Services;
 
 namespace TicketDetailsExtractor
@@ -20,7 +21,12 @@ namespace TicketDetailsExtractor
 			builder.Services.AddOpenApi();
 
 			builder.Services.AddScoped<ITicketProcessingService, TicketProcessingService>();
-			builder.Services.AddScoped<IAITextGenerationService, TextGenerationService>();
+			builder.Services.AddScoped<IVoiceMessageProcessingService, VoiceMessageProcessingService>();
+
+			builder.Services.AddKeyedScoped<IAiChatService, TicketAiChatService>(TicketAiChatService.ServiceKey);
+			builder.Services.AddKeyedScoped<IAiChatService, VoiceMessageAiChatService>(VoiceMessageAiChatService.ServiceKey);
+
+			builder.Services.AddVoiceConverterService(builder.Configuration);
 
 			builder.Services.AddHttpClient();
 			builder.Services.AddAiChatClient(builder);
@@ -48,6 +54,18 @@ namespace TicketDetailsExtractor
 
 	public static class Extension
 	{
+		public static IServiceCollection AddVoiceConverterService(this IServiceCollection services, IConfiguration config)
+		{
+			var options = config.GetRequiredSection(nameof(VoiceConverterOptions)).Get<VoiceConverterOptions>();
+
+			services.AddHttpClient<VoiceConverterService>(opts =>
+			{
+				opts.BaseAddress = new Uri(options.Url);
+				opts.DefaultRequestHeaders.Add("authorization", options.ApiKey);
+			});
+
+			return services;
+		}
 		public static IServiceCollection AddAiChatClient(this IServiceCollection services, WebApplicationBuilder builder)
 		{
 			if (builder.Environment.IsDevelopment())
@@ -77,12 +95,12 @@ namespace TicketDetailsExtractor
 					var endpoint = new Uri(config.Value.Url);
 					var credential = new AzureKeyCredential(config.Value.Token);
 
-					IChatClient client = new ChatCompletionsClient(endpoint, credential)
+					return new ChatCompletionsClient(endpoint, credential)
 						.AsIChatClient(config.Value.Model);
-
-					return client;
 				});
 			}
+
+			
 
 			return services;
 		}

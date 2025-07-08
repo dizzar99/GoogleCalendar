@@ -26,6 +26,7 @@ namespace CalendarEventCreator.Client.ExternalServices.GoogleServices
 				Location = @event.Location,
 				Start = new EventDateTime
 				{
+					
 					DateTimeDateTimeOffset = @event.DateTime,
 					TimeZone = "UTC"
 				},
@@ -35,18 +36,18 @@ namespace CalendarEventCreator.Client.ExternalServices.GoogleServices
 					TimeZone = "UTC"
 				},
 
-				Attachments = new List<EventAttachment>
+				Attachments = @event.Attachment is not null ? new List<EventAttachment>
 					{
 						new EventAttachment
 						{
 							FileUrl = @event.Attachment.Url,
 							Title = @event.Attachment.FileName
 						}
-					}
+					} : null
 			};
 
 			var insertRequest = calendarService.Events.Insert(calendarEvent, "primary");
-			insertRequest.SupportsAttachments = true;
+			insertRequest.SupportsAttachments = @event.Attachment is not null;
 			var createdEvent = await insertRequest.ExecuteAsync();
 
 			var result = new EventCreationResult

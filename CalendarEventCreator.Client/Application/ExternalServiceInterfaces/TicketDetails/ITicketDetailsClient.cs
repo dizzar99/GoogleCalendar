@@ -1,10 +1,12 @@
 ﻿using CalendarEventCreator.Client.Application.Models;
+using Shared.Core;
 
 namespace CalendarEventCreator.Client.Application.ExternalServiceInterfaces.TicketDetails
 {
 	public interface ITicketDetailsClient
 	{
 		Task<Guid> SubmitTicketDetailsRequestAsync(FileDetails file);
-		Task<TicketDetailsDto> PollForResultsAsync(Guid requestGuid, CancellationToken cancellationToken);
+		Task<Result<TicketDetailsDto, Unit>> PollForResultsAsync(Guid requestGuid, CancellationToken cancellationToken);
+		Task<Guid> SubmitVoiceMessage(byte[] file);
 	}
 }

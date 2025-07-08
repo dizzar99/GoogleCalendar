@@ -12,6 +12,7 @@ using CalendarEventCreator.Client.Telegram;
 using CalendarEventCreator.Client.Telegram.Handlers.Abstractions;
 using CalendarEventCreator.Client.Telegram.Services;
 using Shared;
+using Shared.ActivityWrapper;
 using System.Reflection;
 
 namespace CalendarEventCreator.Client
@@ -39,9 +40,12 @@ namespace CalendarEventCreator.Client
 			});
 
 			builder.Services.AddScoped<IEventService, EventService>();
+
 			builder.Services.AddTransient<UploadUserDocumentUseCase>();
 			builder.Services.AddTransient<CreateCalendarEventUseCase>();
 			builder.Services.AddTransient<GetEventDetailsFromAttachmentUseCase>();
+			builder.Services.AddTransient<GetEventDetailsFromVoiceMessageUseCase>();
+
 			builder.Services.AddTransient<IEventManager, EventManager>();
 			builder.Services.AddTransient<IFileUploader, GoogleDriveService>();
 			builder.Services.AddTransient<ICalendarEventService, GoogleCalendarEventService>();
@@ -53,10 +57,13 @@ namespace CalendarEventCreator.Client
 			builder.Services.AddTransient<ITelegramMessageSender, MessageSender>();
 			builder.Services.AddTransient<TelegramService>();
 			builder.Services.AddTransient<ITelegramBotDocumentService, TelegramBotDocumentService>();
+			builder.Services.AddTransient<TelegramBotVoiceService>();
 			builder.Services.AddHostedService<TelegramBackgroundService>();
 			builder.Services.RegisterBotHandlers(Assembly.GetExecutingAssembly());
 
 			builder.Services.RegisterBackgroundServices();
+
+			builder.Services.AddActivitySourceServices(builder.Configuration);
 
 			builder.Services.AddMediatR(c =>
 			{

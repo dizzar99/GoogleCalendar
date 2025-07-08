@@ -27,8 +27,16 @@ namespace CalendarEventCreator.Client.Telegram.Handlers.DocUpload
 				var eventService = scope.ServiceProvider.GetRequiredService<IEventService>();
 				var eventManager = scope.ServiceProvider.GetRequiredService<IEventManager>();
 
-				var createdEvent = await eventService.CreateEventFromAttachment(userId, fileDetails, token);
-				await eventManager.SaveEvent(createdEvent);
+				var createdEventResult = await eventService.CreateEventFromAttachment(userId, fileDetails, token);
+				if (createdEventResult.IsSuccess)
+				{
+					await eventManager.SaveEvent(createdEventResult.Success);
+				}
+				else
+				{
+					var message = Messages.FailedToCreateEventDetails();
+					await _sender.SendAsync(update.Message.Chat.Id, message);
+				}
 			});
 
 			var message = Messages.TicketsFileAccepted();
