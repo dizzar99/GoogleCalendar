@@ -11,20 +11,23 @@ namespace TicketDetailsExtractor.AiService
 		{
 			using var activity = _activitySource.StartActivity("LLM request");
 
-			var systemMessage = GetSystemMessage();
+			var systemMessages = GetSystemMessage();
 
-			var messages = new List<ChatMessage>
+			var messages = new List<ChatMessage>();
+
+			foreach (var message in systemMessages)
 			{
-				new ChatMessage(ChatRole.System, systemMessage),
-				new ChatMessage(ChatRole.User, input)
-			};
+				messages.Add(new ChatMessage(ChatRole.System, message));
+			}
+
+			messages.Add(new ChatMessage(ChatRole.User, input));
 
 			var response = await _client.GetResponseAsync(messages);
 
 			return ParseResponse<T>(response);
 		}
 
-		protected abstract string GetSystemMessage();
+		protected abstract IEnumerable<string> GetSystemMessage();
 
 		private T ParseResponse<T>(ChatResponse response)
 		{

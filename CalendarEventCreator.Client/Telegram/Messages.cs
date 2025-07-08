@@ -35,6 +35,17 @@ namespace CalendarEventCreator.Client.Telegram
 			return new TelegramMessage(template, ParseMode.MarkdownV2);
 		}
 
+		public static TelegramMessage VoiceMessageAccepted()
+		{
+			var template = """
+				✅ *We have started processing your message\!*
+
+				Thank you for your patience\! 🙏
+				""";
+
+			return new TelegramMessage(template, ParseMode.MarkdownV2);
+		}
+
 		public static TelegramMessage EventCreated(string eventUrl)
 		{
 			var template = $"""

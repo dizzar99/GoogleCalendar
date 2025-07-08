@@ -9,7 +9,7 @@ namespace TicketDetailsExtractor.AiService
 		public TicketAiChatService(IChatClient client, ILogger<AiChatService> logger, ActivitySource activitySource) : base(client, logger, activitySource)
 		{ }
 
-		protected override string GetSystemMessage()
+		protected override IEnumerable<string> GetSystemMessage()
 		{
 			var systemMessage = $@"
 You are an intelligent assistant tasked with extracting specific details from a ticket text. Your goal is to identify and return the following event details in JSON format:
@@ -38,7 +38,7 @@ The result should only contain a valid JSON document that can be deserialized in
 
 If it is not possible to extract all necessary details, then provide a json of the specified format that contain empty fields";
 
-			return systemMessage;
+			yield return systemMessage;
 		}
 	}
 }

@@ -12,6 +12,7 @@ namespace CalendarEventCreator.Client.Telegram.Handlers.VoiceUpload
 		TelegramBotVoiceService _telegramVoiceService,
 		IStore<long, CalendarEventBuilder> _eventStore,
 		IStore<long, UserState> _userState,
+		ITelegramMessageSender _sender,
 		IBackgroundTaskQueue _taskQueue) : BaseBotHandler
 	{
 		public override bool CanHandle(Update update)
@@ -52,6 +53,9 @@ namespace CalendarEventCreator.Client.Telegram.Handlers.VoiceUpload
 					await sender.SendAsync(userId, message);
 				}
 			});
+
+			var message = Messages.VoiceMessageAccepted();
+			await _sender.SendAsync(update.Message.Chat.Id, message);
 		}
 	}
 }

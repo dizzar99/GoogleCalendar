@@ -9,7 +9,7 @@ namespace TicketDetailsExtractor.AiService
 		public VoiceMessageAiChatService(IChatClient client, ILogger<AiChatService> logger, ActivitySource activitySource) : base(client, logger, activitySource)
 		{ }
 
-		protected override string GetSystemMessage()
+		protected override IEnumerable<string> GetSystemMessage()
 		{
 			var systemMessage = """
 				You are an AI assistant tasked with extracting specific details about an event from a user-provided text. The details you need to extract are:
@@ -86,7 +86,14 @@ namespace TicketDetailsExtractor.AiService
 				"
 				""";
 
-			return systemMessage;
+			yield return systemMessage;
+
+			var currentDateMessage = $"""
+				You should use a current date when dealing with non absolute dates.
+				Current date in UTC format is: {DateTime.UtcNow}. 
+				""";
+
+			yield return currentDateMessage;
 		}
 	}
 }
