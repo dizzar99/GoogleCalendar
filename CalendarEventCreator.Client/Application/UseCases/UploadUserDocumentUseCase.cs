@@ -9,6 +9,8 @@ namespace CalendarEventCreator.Client.Application.UseCases
 		public async Task<UploadResult> Process(long userId, FileDetails fileDetails)
 		{
 			using var activity = _activitySource.StartActivity("Uploading user attachment.");
+			activity?.SetTag("user.id", userId);
+			activity?.SetTag("file.size", fileDetails.File.Length);
 
 			var accessToken = await _authorizationClient.GetAccessTokenAsync(userId.ToString());
 			var uploadResult = await _fileUploader.UploadFileAsync(accessToken, fileDetails);

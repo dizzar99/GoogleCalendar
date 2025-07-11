@@ -10,6 +10,7 @@ namespace CalendarEventCreator.Client.Application.UseCases
 		public async Task<Result<TicketDetailsDto, Unit>> ExtractDetails(FileDetails fileDetails, CancellationToken cancellationToken)
 		{
 			using var activity = _activitySource.StartActivity("Getting event details from attachment.");
+			activity?.SetTag("file.size", fileDetails.File.Length);
 
 			var requestGuid = await _ticketClient.SubmitTicketDetailsRequestAsync(fileDetails);
 			var ticketDetails = await _ticketClient.PollForResultsAsync(requestGuid, cancellationToken);

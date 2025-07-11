@@ -10,6 +10,8 @@ namespace CalendarEventCreator.Client.Application.UseCases
 		public async Task<EventCreationResult> Process(CalendarEvent calendarEvent)
 		{
 			using var activity = _activitySource.StartActivity("Calendar event creation.");
+			activity?.SetTag("user.id", calendarEvent.UserId);
+
 			var accessToken = await _authorizationClient.GetAccessTokenAsync(calendarEvent.UserId.ToString());
 			var eventCreationResult = await _calendarService.CreateEvent(accessToken, calendarEvent);
 
