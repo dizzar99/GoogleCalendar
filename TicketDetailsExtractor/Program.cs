@@ -70,33 +70,31 @@ namespace TicketDetailsExtractor
 		{
 			if (builder.Environment.IsDevelopment())
 			{
-				services.Configure<OllamaConfig>(builder.Configuration.GetRequiredSection("OllamaConfig"));
+				var ollamaConfig = builder.Configuration.GetRequiredSection("OllamaConfig").Get<OllamaConfig>();
 
 				services.AddSingleton(sp =>
 				{
-					var ollamaConfig = sp.GetRequiredService<IOptions<OllamaConfig>>();
 					var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
 					var httpClient = httpClientFactory.CreateClient();
-					httpClient.Timeout = TimeSpan.FromSeconds(ollamaConfig.Value.Timeout);
-					httpClient.BaseAddress = new Uri(ollamaConfig.Value.Url);
+					httpClient.Timeout = TimeSpan.FromSeconds(ollamaConfig!.Timeout);
+					httpClient.BaseAddress = new Uri(ollamaConfig!.Url);
 
-					IChatClient chatClient = new OllamaApiClient(httpClient, ollamaConfig.Value.Model);
+					IChatClient chatClient = new OllamaApiClient(httpClient, ollamaConfig!.Model);
 
 					return chatClient;
 				});
 			}
 			else
 			{
-				services.Configure<AzureAiInferenceConfig>(builder.Configuration.GetRequiredSection("AzureAiInferenceConfig"));
+				var azureInferenceConfig = builder.Configuration.GetRequiredSection("AzureAiInferenceConfig").Get<AzureAiInferenceConfig>();
 
 				services.AddSingleton(sp =>
 				{
-					var config = sp.GetRequiredService<IOptions<AzureAiInferenceConfig>>();
-					var endpoint = new Uri(config.Value.Url);
-					var credential = new AzureKeyCredential(config.Value.Token);
+					var endpoint = new Uri(azureInferenceConfig.Url);
+					var credential = new AzureKeyCredential(azureInferenceConfig.Token);
 
 					return new ChatCompletionsClient(endpoint, credential)
-						.AsIChatClient(config.Value.Model);
+						.AsIChatClient(azureInferenceConfig.Model);
 				});
 			}
 

@@ -1,25 +1,19 @@
 ﻿using CalendarEventCreator.Client.Application.ExternalServiceInterfaces;
 using CalendarEventCreator.Client.Application.Models;
 using CalendarEventCreator.Client.Domain.Entities;
+using System.Diagnostics;
 
 namespace CalendarEventCreator.Client.Application.UseCases
 {
-	public class CreateCalendarEventUseCase
+	public class CreateCalendarEventUseCase(IAuthorizationClient _authorizationClient, ICalendarEventService _calendarService, ActivitySource _activitySource)
 	{
-		private readonly IAuthorizationClient _authorizationClient;
-		private readonly ICalendarEventService _calendarCreator;
-
-		public CreateCalendarEventUseCase(
-			ICalendarEventService calendarCreator,
-			IAuthorizationClient authorizationClient)
-		{
-			_authorizationClient = authorizationClient;
-			_calendarCreator = calendarCreator;
-		}
 		public async Task<EventCreationResult> Process(CalendarEvent calendarEvent)
 		{
+			using var activity = _activitySource.StartActivity("Calendar event creation.");
+			activity?.SetTag("user.id", calendarEvent.UserId);
+
 			var accessToken = await _authorizationClient.GetAccessTokenAsync(calendarEvent.UserId.ToString());
-			var eventCreationResult = await _calendarCreator.CreateEvent(accessToken, calendarEvent);
+			var eventCreationResult = await _calendarService.CreateEvent(accessToken, calendarEvent);
 
 			return eventCreationResult;
 		}
