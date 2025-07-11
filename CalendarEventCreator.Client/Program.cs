@@ -24,51 +24,26 @@ namespace CalendarEventCreator.Client
 			var builder = WebApplication.CreateBuilder(args);
 
 			builder.Services.AddControllers();
-			builder.Services.AddOpenApi();
 
-			var ticketDetailsUrl = builder.Configuration.GetValue<string>("TicketDetailsUrl");
-			builder.Services.AddHttpClient<ITicketDetailsClient, TicketDetailsClient>(client =>
-			{
-				client.BaseAddress = new Uri(ticketDetailsUrl!);
-			});
-
-			var authConfig = builder.Configuration.GetRequiredSection("AuthorizationOptions").Get<AuthorizationOptions>()!;
-			builder.Services.AddHttpClient<IAuthorizationClient, AuthorizationClient>(client =>
-			{
-				client.BaseAddress = new Uri(authConfig!.Url);
-				client.DefaultRequestHeaders.Add("X-Api-Key", authConfig!.ApiKey);
-			});
-
-			builder.Services.AddScoped<IEventService, EventService>();
-
-			builder.Services.AddTransient<UploadUserDocumentUseCase>();
-			builder.Services.AddTransient<CreateCalendarEventUseCase>();
-			builder.Services.AddTransient<GetEventDetailsFromAttachmentUseCase>();
-			builder.Services.AddTransient<GetEventDetailsFromVoiceMessageUseCase>();
-
-			builder.Services.AddTransient<IEventManager, EventManager>();
-			builder.Services.AddTransient<IFileUploader, GoogleDriveService>();
-			builder.Services.AddTransient<ICalendarEventService, GoogleCalendarEventService>();
-			builder.Services.AddSingleton(typeof(IStore<,>), typeof(InMemoryStore<,>));
-
-			builder.Services.Configure<TelegramConfig>(builder.Configuration.GetSection("TelegramBot"));
-
-			builder.Services.AddTransient<ITelegramBotClientFactory, TelegramBotClientFactory>();
-			builder.Services.AddTransient<ITelegramMessageSender, MessageSender>();
-			builder.Services.AddTransient<TelegramService>();
-			builder.Services.AddTransient<ITelegramBotDocumentService, TelegramBotDocumentService>();
-			builder.Services.AddTransient<TelegramBotVoiceService>();
-			builder.Services.AddHostedService<TelegramBackgroundService>();
-			builder.Services.RegisterBotHandlers(Assembly.GetExecutingAssembly());
-
-			builder.Services.RegisterBackgroundServices();
-
-			builder.Services.AddActivitySourceServices(builder.Configuration);
-
-			builder.Services.AddMediatR(c =>
-			{
-				c.RegisterServicesFromAssembly(typeof(Program).Assembly);
-			});
+			builder.Services
+				.AddOpenApi()
+				.AddAppUseCases()
+				.AddDomainServices()
+				.AddExternalServices(builder.Configuration)
+				.AddInfrastructureServices()
+				.AddTelegramServices(builder.Configuration)
+				.RegisterBackgroundServices()
+				.AddActivitySourceServices(builder.Configuration, opts =>
+				{
+					opts.HttpClientExcludedPaths = new List<string>
+					{
+						"api.telegram.org"
+					};
+				})
+				.AddMediatR(c =>
+				{
+					c.RegisterServicesFromAssembly(typeof(Program).Assembly);
+				});
 
 			var app = builder.Build();
 
@@ -78,18 +53,75 @@ namespace CalendarEventCreator.Client
 			}
 
 			app.UseHttpsRedirection();
-
 			app.UseAuthorization();
-
-
 			app.MapControllers();
-
 			app.Run();
 		}
 	}
 
 	public static class Extensions
 	{
+
+		public static IServiceCollection AddExternalServices(this IServiceCollection services, IConfiguration configuration)
+		{
+			var ticketDetailsUrl = configuration.GetValue<string>("TicketDetailsUrl");
+			services.AddHttpClient<ITicketDetailsClient, TicketDetailsClient>(client =>
+			{
+				client.BaseAddress = new Uri(ticketDetailsUrl!);
+			});
+
+			var authConfig = configuration.GetRequiredSection("AuthorizationOptions").Get<AuthorizationOptions>()!;
+			services.AddHttpClient<IAuthorizationClient, AuthorizationClient>(client =>
+			{
+				client.BaseAddress = new Uri(authConfig!.Url);
+				client.DefaultRequestHeaders.Add("X-Api-Key", authConfig!.ApiKey);
+			});
+
+
+			services
+				.AddTransient<IFileUploader, GoogleDriveService>()
+				.AddTransient<ICalendarEventService, GoogleCalendarEventService>();
+
+			return services;
+		}
+		public static IServiceCollection AddTelegramServices(this IServiceCollection services, IConfiguration configuration)
+		{
+			services.Configure<TelegramConfig>(configuration.GetRequiredSection("TelegramBot"));
+
+			services
+				.AddTransient<ITelegramBotClientFactory, TelegramBotClientFactory>()
+				.AddTransient<ITelegramMessageSender, MessageSender>()
+				.AddTransient<TelegramService>()
+				.AddTransient<ITelegramBotDocumentService, TelegramBotDocumentService>()
+				.AddTransient<TelegramBotVoiceService>();
+
+			services.AddHostedService<TelegramBackgroundService>();
+
+			services.RegisterBotHandlers(Assembly.GetExecutingAssembly());
+
+			return services;
+		}
+
+		public static IServiceCollection AddAppUseCases(this IServiceCollection services)
+		{
+			services
+				.AddTransient<UploadUserDocumentUseCase>()
+				.AddTransient<CreateCalendarEventUseCase>()
+				.AddTransient<GetEventDetailsFromAttachmentUseCase>()
+				.AddTransient<GetEventDetailsFromVoiceMessageUseCase>();
+
+			return services;
+		}
+
+		public static IServiceCollection AddDomainServices(this IServiceCollection services)
+		{
+			services
+				.AddTransient<IEventManager, EventManager>()
+				.AddTransient<IEventService, EventService>();
+
+			return services;
+		}
+
 		public static IServiceCollection RegisterBotHandlers(this IServiceCollection services, Assembly assembly)
 		{
 			var types = assembly.GetTypes();
@@ -105,6 +137,13 @@ namespace CalendarEventCreator.Client
 
 				services.AddScoped(service, implementation);
 			}
+
+			return services;
+		}
+
+		public static IServiceCollection AddInfrastructureServices(this IServiceCollection services)
+		{
+			services.AddSingleton(typeof(IStore<,>), typeof(InMemoryStore<,>));
 
 			return services;
 		}

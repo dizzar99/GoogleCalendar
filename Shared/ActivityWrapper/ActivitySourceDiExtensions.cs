@@ -10,6 +10,17 @@ namespace Shared.ActivityWrapper
 	{
 		public static IServiceCollection AddActivitySourceServices(this IServiceCollection services, IConfiguration configuration)
 		{
+			services.AddActivitySourceServices(configuration, opts => { });
+			return services;
+		}
+
+		public static IServiceCollection AddActivitySourceServices(this IServiceCollection services, IConfiguration configuration, Action<ActivityOptions> optionsBuilder)
+		{
+			var activityOptions = new ActivityOptions();
+			optionsBuilder(activityOptions);
+
+			var incomingExcludedPaths = GetIncomingExcludedPaths(activityOptions);
+			var httpClientExcludedPaths = activityOptions.HttpClientExcludedPaths;
 			var options = configuration.GetRequiredSection("ActivityConfig").Get<ActivitySourceOptions>();
 
 			services.AddSingleton(provider =>
@@ -25,25 +36,34 @@ namespace Shared.ActivityWrapper
 					builder
 						.AddAspNetCoreInstrumentation(options =>
 						{
-							var excludedPaths = new List<string>
-							{
-								"favicon.ico",
-								"getScriptTag"
-							};
-
 							options.Filter = context =>
 							{
-								return !excludedPaths.Any(path => context.Request.Path.Value.Contains(path));
+								return !incomingExcludedPaths.Any(path => context.Request.Path.Value.Contains(path));
 							};
 						})
-						.AddHttpClientInstrumentation()
+						.AddHttpClientInstrumentation(opts =>
+						{
+							opts.FilterHttpRequestMessage = request =>
+							{
+								return !httpClientExcludedPaths.Any(path => request.RequestUri.AbsoluteUri.Contains(path));
+							};
+						})
 						.AddSource(options.SourceName)
 						.SetResourceBuilder(ResourceBuilder.CreateDefault()
 							.AddService(options.ServiceName))
-						.AddConsoleExporter();
+						.AddOtlpExporter(opts =>
+						{
+							opts.Endpoint = new Uri(options.OtlpExporterUrl);
+						});
 				});
 
 			return services;
+		}
+
+		private static IEnumerable<string> GetIncomingExcludedPaths(ActivityOptions activityOptions)
+		{
+			List<string> defaultExcludedPaths = ["favicon.ico", "getScriptTag"];
+			return defaultExcludedPaths.Concat(activityOptions.AspNetExcludedPaths);
 		}
 	}
 }

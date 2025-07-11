@@ -10,12 +10,14 @@ namespace CalendarEventCreator.Client.Telegram.Services
 		private readonly ITelegramBotClient _telegramClient;
 		private readonly IServiceScopeFactory _scopeFactory;
 		private readonly ActivitySource _activitySource;
+		private readonly ILogger<TelegramService> _logger;
 
-		public TelegramService(ITelegramBotClientFactory telegramClient, IServiceScopeFactory factory, ActivitySource activitySource)
+		public TelegramService(ITelegramBotClientFactory telegramClient, IServiceScopeFactory factory, ActivitySource activitySource, ILogger<TelegramService> logger)
 		{
 			_telegramClient = telegramClient.TelegramBotClient;
 			_scopeFactory = factory;
 			_activitySource = activitySource;
+			_logger = logger;
 		}
 
 		public async Task StartAsync()
@@ -24,6 +26,8 @@ namespace CalendarEventCreator.Client.Telegram.Services
 				updateHandler: HandleUpdateAsync,
 				errorHandler: HandleErrorAsync
 			);
+
+			_logger.LogInformation("Telegram services started listening for updates.");
 		}
 
 		private async Task HandleUpdateAsync(ITelegramBotClient botClient, Update update, CancellationToken cancellationToken)
@@ -44,7 +48,7 @@ namespace CalendarEventCreator.Client.Telegram.Services
 
 		private Task HandleErrorAsync(ITelegramBotClient botClient, Exception exception, CancellationToken cancellationToken)
 		{
-			Console.WriteLine($"Error: {exception.Message}");
+			_logger.LogError($"Error: {exception.Message}");
 			return Task.CompletedTask;
 		}
 
