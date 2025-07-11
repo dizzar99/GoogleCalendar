@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.ActivityWrapper;
+using Shared.ActivityWrapper.Meters;
 using Shared.BackgroundProcessing.BackgroundTasks;
 using Shared.BackgroundProcessing.Results;
 using System.Diagnostics;
@@ -9,11 +10,15 @@ namespace Shared.BackgroundProcessing
 {
 	internal class BackgroundTaskProcessor(IBackgroundTaskManager _taskManager, 
 		ILogger<BackgroundTaskProcessor> _logger,
+		BackgroundTaskDurationMeter _taskDurationMeter,
+		BackgroundTaskCountMeter _taskCountMeter,
 		ActivityHelper _activityHelper) : IBackgroundTaskProcessor
 	{
 		public async Task<TaskResult> Process(BaseBackgroundTask task, AsyncServiceScope scope, CancellationToken cancellationToken)
 		{
 			using var activity = StartBackgroundActivity(task);
+
+			_taskCountMeter.Inc();
 
 			_logger.LogInformation("Starting processing background task with ID:{taskId}", task.Id);
 			var stopwatch = Stopwatch.StartNew();
@@ -47,7 +52,8 @@ namespace Shared.BackgroundProcessing
 			finally
 			{
 				stopwatch.Stop();
-				_logger.LogInformation("Processing of background task ID:{taskId} took:{elapsedSeconds} seconds.", task.Id, stopwatch.Elapsed.TotalSeconds);
+				_taskCountMeter.Dec();
+				_taskDurationMeter.Report(stopwatch.Elapsed.TotalSeconds);
 			}
 
 			return taskResult;

@@ -4,6 +4,7 @@ using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Shared.ActivityWrapper.Meters;
 using System.Diagnostics;
 
 namespace Shared.ActivityWrapper
@@ -24,6 +25,9 @@ namespace Shared.ActivityWrapper
 			var incomingExcludedPaths = GetIncomingExcludedPaths(activityOptions);
 			var httpClientExcludedPaths = activityOptions.HttpClientExcludedPaths;
 			var options = configuration.GetRequiredSection("ActivityConfig").Get<ActivitySourceOptions>();
+
+			services.AddSingleton<BackgroundTaskDurationMeter>();
+			services.AddSingleton<BackgroundTaskCountMeter>();
 
 			services.AddSingleton(provider =>
 			{
@@ -74,6 +78,9 @@ namespace Shared.ActivityWrapper
 				 builder.AddMeter(
 					"Microsoft.AspNetCore.Hosting",
 					"Microsoft.AspNetCore.Server.Kestrel");
+
+				 builder.AddMeter(BackgroundTaskCountMeter.BackgroundTaskCountMeterName);
+				 builder.AddMeter(BackgroundTaskDurationMeter.BackgroundTaskDurationMeterName);
 
 				 builder.AddView("http.server.request.duration",
 					new ExplicitBucketHistogramConfiguration
