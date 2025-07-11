@@ -29,6 +29,7 @@ namespace Authorization.Api
 
 			app.UseHttpsRedirection();
 			app.UseAuthorization();
+			app.MapPrometheusScrapingEndpoint();
 
 			app.MapControllers();
 
@@ -77,7 +78,9 @@ namespace Authorization.Api
 
 			services.AddScoped<ApiKeyAttribute>();
 
-			services.AddActivitySourceServices(configuration);
+			services
+				.AddActivitySourceServices(configuration)
+				.AddAspMetrics();
 
 			return services;
 		}
