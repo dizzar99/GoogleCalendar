@@ -33,6 +33,12 @@ namespace CalendarEventCreator.Client
 				.AddInfrastructureServices()
 				.AddTelegramServices(builder.Configuration)
 				.RegisterBackgroundServices()
+				.AddMediatR(c =>
+				{
+					c.RegisterServicesFromAssembly(typeof(Program).Assembly);
+				});
+
+			builder.Services
 				.AddActivitySourceServices(builder.Configuration, opts =>
 				{
 					opts.HttpClientExcludedPaths = new List<string>
@@ -40,10 +46,7 @@ namespace CalendarEventCreator.Client
 						"api.telegram.org"
 					};
 				})
-				.AddMediatR(c =>
-				{
-					c.RegisterServicesFromAssembly(typeof(Program).Assembly);
-				});
+				.AddAspMetrics();
 
 			var app = builder.Build();
 
@@ -54,6 +57,7 @@ namespace CalendarEventCreator.Client
 
 			app.UseHttpsRedirection();
 			app.UseAuthorization();
+			app.MapPrometheusScrapingEndpoint();
 			app.MapControllers();
 			app.Run();
 		}

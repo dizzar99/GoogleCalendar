@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using System.Diagnostics;
@@ -8,13 +10,13 @@ namespace Shared.ActivityWrapper
 {
 	public static class ActivitySourceDiExtensions
 	{
-		public static IServiceCollection AddActivitySourceServices(this IServiceCollection services, IConfiguration configuration)
+		public static OpenTelemetryBuilder AddActivitySourceServices(this IServiceCollection services, IConfiguration configuration)
 		{
-			services.AddActivitySourceServices(configuration, opts => { });
-			return services;
+			var builder = services.AddActivitySourceServices(configuration, opts => { });
+			return builder;
 		}
 
-		public static IServiceCollection AddActivitySourceServices(this IServiceCollection services, IConfiguration configuration, Action<ActivityOptions> optionsBuilder)
+		public static OpenTelemetryBuilder AddActivitySourceServices(this IServiceCollection services, IConfiguration configuration, Action<ActivityOptions> optionsBuilder)
 		{
 			var activityOptions = new ActivityOptions();
 			optionsBuilder(activityOptions);
@@ -30,7 +32,7 @@ namespace Shared.ActivityWrapper
 
 			services.AddSingleton<ActivityHelper>();
 
-			services.AddOpenTelemetry()
+			var builder = services.AddOpenTelemetry()
 				.WithTracing(builder =>
 				{
 					builder
@@ -57,7 +59,18 @@ namespace Shared.ActivityWrapper
 						});
 				});
 
-			return services;
+			return builder;
+		}
+
+		public static void AddAspMetrics(this OpenTelemetryBuilder otlpBuilder)
+		{
+			otlpBuilder.WithMetrics(builder =>
+			 {
+				 builder
+					 .AddHttpClientInstrumentation()
+					 .AddHttpClientInstrumentation()
+					 .AddPrometheusExporter();
+			 });
 		}
 
 		private static IEnumerable<string> GetIncomingExcludedPaths(ActivityOptions activityOptions)
