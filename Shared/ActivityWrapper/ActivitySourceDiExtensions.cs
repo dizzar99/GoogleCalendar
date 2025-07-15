@@ -88,12 +88,13 @@ namespace Shared.ActivityWrapper
 						Boundaries = new double[] { 0, 0.005, 0.01, 0.025, 0.05,
 							   0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10 }
 					});
+
 			 });
 		}
 
 		private static IEnumerable<string> GetIncomingExcludedPaths(ActivityOptions activityOptions)
 		{
-			List<string> defaultExcludedPaths = ["favicon.ico", "getScriptTag"];
+			List<string> defaultExcludedPaths = ["favicon.ico", "getScriptTag", "/metrics"];
 			return defaultExcludedPaths.Concat(activityOptions.AspNetExcludedPaths);
 		}
 	}
