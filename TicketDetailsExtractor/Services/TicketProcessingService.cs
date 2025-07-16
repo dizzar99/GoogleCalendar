@@ -10,7 +10,7 @@ namespace TicketDetailsExtractor.Services
 		private readonly IAiChatService _chatService;
 		private readonly ILogger<TicketProcessingService> _logger;
 
-		public TicketProcessingService(IAIChatServiceFactory aiChatServiceFactory, ILogger<TicketProcessingService> logger)
+		public TicketProcessingService(IAiChatServiceFactory aiChatServiceFactory, ILogger<TicketProcessingService> logger)
 		{
 			_chatService = aiChatServiceFactory.GetService(AiChatServiceType.TicketDetails);
 			_logger = logger;

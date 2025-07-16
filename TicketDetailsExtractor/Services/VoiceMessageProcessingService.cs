@@ -10,7 +10,7 @@ namespace TicketDetailsExtractor.Services
 		private readonly VoiceConverterService _voiceConverterService;
 		private readonly IAiChatService _chatService;
 
-		public VoiceMessageProcessingService(IAIChatServiceFactory aiChatServiceFactory, VoiceConverterService voiceConverter)
+		public VoiceMessageProcessingService(IAiChatServiceFactory aiChatServiceFactory, VoiceConverterService voiceConverter)
 		{
 			_chatService = aiChatServiceFactory.GetService(AiChatServiceType.VoiceMessage);
 			_voiceConverterService = voiceConverter;

@@ -1,6 +1,6 @@
 ﻿namespace TicketDetailsExtractor.AiService.Factory
 {
-	public class AIChatServiceFactory(IServiceProvider _serviceProvider) : IAIChatServiceFactory
+	public class AiChatServiceFactory(IServiceProvider _serviceProvider) : IAiChatServiceFactory
 	{
 		public IAiChatService GetService(AiChatServiceType serviceType)
 		{
