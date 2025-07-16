@@ -1,10 +1,12 @@
 using Azure;
 using Azure.AI.Inference;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
 using OllamaSharp;
 using Shared;
 using Shared.ActivityWrapper;
 using TicketDetailsExtractor.AiService;
+using TicketDetailsExtractor.AiService.Factory;
 using TicketDetailsExtractor.ExternalServices;
 using TicketDetailsExtractor.Services;
 
@@ -25,15 +27,15 @@ namespace TicketDetailsExtractor
 			builder.Services.AddKeyedScoped<IAiChatService, TicketAiChatService>(TicketAiChatService.ServiceKey);
 			builder.Services.AddKeyedScoped<IAiChatService, VoiceMessageAiChatService>(VoiceMessageAiChatService.ServiceKey);
 
+			builder.Services.AddTransient<IAiChatServiceFactory, AiChatServiceFactory>();
+
 			builder.Services.AddVoiceConverterService(builder.Configuration);
 
 			builder.Services.AddHttpClient();
 			builder.Services.AddAiChatClient(builder);
 			builder.Services.RegisterBackgroundServices();
 
-			builder.Services
-				.AddActivitySourceServices(builder.Configuration)
-				.AddAspMetrics();
+			builder.Services.AddActivitySourceServices(builder.Configuration);
 
 			var app = builder.Build();
 			if (app.Environment.IsDevelopment())
@@ -47,8 +49,6 @@ namespace TicketDetailsExtractor
 
 			app.UseHttpsRedirection();
 			app.UseAuthorization();
-
-			app.MapPrometheusScrapingEndpoint();
 
 			app.MapControllers();
 			app.Run();
