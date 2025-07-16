@@ -1,4 +1,5 @@
 ﻿using TicketDetailsExtractor.AiService;
+using TicketDetailsExtractor.AiService.Factory;
 using TicketDetailsExtractor.DTO;
 using TicketDetailsExtractor.ExternalServices;
 
@@ -9,9 +10,9 @@ namespace TicketDetailsExtractor.Services
 		private readonly VoiceConverterService _voiceConverterService;
 		private readonly IAiChatService _chatService;
 
-		public VoiceMessageProcessingService(IServiceProvider provider, VoiceConverterService voiceConverter)
+		public VoiceMessageProcessingService(IAIChatServiceFactory aiChatServiceFactory, VoiceConverterService voiceConverter)
 		{
-			_chatService = provider.GetRequiredKeyedService<IAiChatService>(VoiceMessageAiChatService.ServiceKey);
+			_chatService = aiChatServiceFactory.GetService(AiChatServiceType.VoiceMessage);
 			_voiceConverterService = voiceConverter;
 		}
 

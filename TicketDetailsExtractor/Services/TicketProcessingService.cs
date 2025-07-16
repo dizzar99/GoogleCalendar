@@ -1,4 +1,5 @@
 ﻿using TicketDetailsExtractor.AiService;
+using TicketDetailsExtractor.AiService.Factory;
 using TicketDetailsExtractor.DTO;
 using TicketDetailsExtractor.ExternalServices;
 
@@ -8,9 +9,10 @@ namespace TicketDetailsExtractor.Services
 	{
 		private readonly IAiChatService _chatService;
 		private readonly ILogger<TicketProcessingService> _logger;
-		public TicketProcessingService(IServiceProvider provider, ILogger<TicketProcessingService> logger)
+
+		public TicketProcessingService(IAIChatServiceFactory aiChatServiceFactory, ILogger<TicketProcessingService> logger)
 		{
-			_chatService = provider.GetRequiredKeyedService<IAiChatService>(TicketAiChatService.ServiceKey);
+			_chatService = aiChatServiceFactory.GetService(AiChatServiceType.TicketDetails);
 			_logger = logger;
 		}
 
